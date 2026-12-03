@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#07040f"><title>Add resource – VIDCI</title><link rel="icon" href="icons/icon.svg"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap"></noscript><link rel="stylesheet" href="css/style.css"></head><body data-page="admin">
+<main class="page"><h1>Add a resource</h1><p>Fill this in, then follow the 3 steps. Nothing is uploaded from this page.</p>
+<ol class="steps"><li>Download the thumbnail below and upload it to the <b>thumbs</b> folder (the name is already in the entry) on GitHub.</li><li>Copy the entry and paste it into <b>js/data.js</b> inside the RESOURCES list.</li><li>Commit. Cloudflare publishes it in about a minute.</li></ol>
+<div class="adm"><form id="f">
+<label>Title<input class="field" id="t" value="Space Backgrounds Pack"></label>
+<label>Category<select class="field" id="c"></select></label>
+<label>Type<select class="field" id="ty"><option value="folder">Mega folder (many videos)</option><option value="file">Single video</option></select></label>
+<label id="lc">Number of videos<input class="field" id="n" value="12"></label>
+<label id="ld" hidden>Duration<input class="field" id="d" value="00:10"></label>
+<label>Mega link<input class="field" id="l" placeholder="https://mega.nz/folder/..."></label>
+<label>Thumbnail image<input class="field" id="i" type="file" accept="image/*"></label></form>
+<div><div id="pv"></div><p style="margin:16px 0 8px">Entry for js/data.js</p><pre id="o"></pre><div class="btns"><button class="btn" id="cp" type="button">Copy entry</button><button class="btn" id="dt" type="button">Download thumbnail</button></div></div></div></main>
+<script src="js/data.js"></script><script src="js/app.js"></script><script>
+const g=i=>document.getElementById(i);let blob=null,url="";
+g("c").innerHTML=CATEGORIES.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
+const slug=()=>g("t").value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"resource";
+function up(){const f=g("ty").value==="folder";g("lc").hidden=!f;g("ld").hidden=f;
+ const e={title:g("t").value,cat:g("c").value,type:f?"folder":"file",count:f?g("n").value+" videos":"",dur:f?"":g("d").value,thumb:blob?`${slug()}.jpg`:"",downloads:"",link:g("l").value||"https://mega.nz/..."};
+ g("o").textContent="  "+JSON.stringify(e).replace(/"(\w+)":/g,"$1:")+",";
+ g("pv").innerHTML=card({...e,slug:"preview",thumb:url});reveal(g("pv"));}
+document.querySelectorAll("#f input,#f select").forEach(x=>x.oninput=up);
+g("i").onchange=e=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=640;c.height=360;const x=c.getContext("2d"),s=Math.max(640/im.width,360/im.height),w=im.width*s,h=im.height*s;x.drawImage(im,(640-w)/2,(360-h)/2,w,h);
+ c.toBlob(b=>{blob=b;url=URL.createObjectURL(b);up()},"image/jpeg",.85)};im.src=URL.createObjectURL(e.target.files[0])};
+g("cp").onclick=()=>{navigator.clipboard.writeText(g("o").textContent);g("cp").textContent="Copied";setTimeout(()=>g("cp").textContent="Copy entry",1500)};
+g("dt").onclick=()=>{if(!blob)return alert("Choose a thumbnail first.");const a=document.createElement("a");a.href=url;a.download=slug()+".jpg";a.click()};
+up();</script></body></html>
